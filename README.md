@@ -1,2 +1,3 @@
-# platforme_formation-
-une platforme visant a aider les jeunes a trouver des informations a temps reels sur les formations du secteur informrel au bf.
+# Plateforme de Formation Burkina
+
+Ce projet vise à fournir des informations sur les formations disponibles au Burkina Faso.

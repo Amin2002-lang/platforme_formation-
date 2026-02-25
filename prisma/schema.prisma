@@ -1,0 +1,99 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String?
+  email         String         @unique
+  emailVerified DateTime?      // Nécessaire pour Google Auth
+  image         String?        // Photo de profil Google
+  password      String?        // Optionnel car Google n'en a pas besoin
+  phone         String?        // Votre demande pour le numéro
+  role          Role           @default(USER)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  accounts      Account[]      // Pour lier plusieurs comptes (Google, etc)
+  sessions      Session[]
+  inscriptions  Inscription[]
+  favorites     Favorite[]
+}
+
+// Modèles recommandés par NextAuth pour la sécurité OAuth
+model Account {
+  id                 Int     @id @default(autoincrement())
+  userId             Int
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String? @db.Text
+  access_token       String? @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String? @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           Int      @id @default(autoincrement())
+  sessionToken String   @unique
+  userId       Int
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Formation {
+  id           Int            @id @default(autoincrement())
+  title        String
+  description  String         @db.Text
+  image        String
+  region       String
+  category     String
+  price        Float
+  duration     String
+  organizer    String
+  phone        String
+  email        String
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  inscriptions Inscription[]
+  favoritedBy  Favorite[]
+}
+
+model Inscription {
+  id          Int       @id @default(autoincrement())
+  status      String    @default("PENDING")
+  createdAt   DateTime  @default(now())
+  userId      Int
+  formationId Int
+  user        User      @relation(fields: [userId], references: [id])
+  formation   Formation @relation(fields: [formationId], references: [id])
+}
+
+model Favorite {
+  id          Int       @id @default(autoincrement())
+  createdAt   DateTime  @default(now())
+  userId      Int
+  formationId Int
+  user        User      @relation(fields: [userId], references: [id])
+  formation   Formation @relation(fields: [formationId], references: [id])
+
+  @@unique([userId, formationId])
+}
